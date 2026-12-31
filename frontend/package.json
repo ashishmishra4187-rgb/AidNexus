@@ -1,0 +1,53 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:deploy": "tsc -b && vite build --mode hosted",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test:field": "npm run build && node tests/hindi.mjs && node tests/forecast.mjs && node tests/offline-start.mjs",
+    "test:integration": "npm run build && node tests/integration.mjs"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.11",
+    "axios": "^1.23.0",
+    "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
+    "idb": "^8.0.4",
+    "jspdf": "^4.2.1",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-leaflet": "^5.0.0",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "write-excel-file": "^4.1.24",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.11",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/devtools": "^0.9.2",
+    "@vitejs/devtools-rolldown": "^0.9.2",
+    "@vitejs/devtools-vite": "^0.9.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  }
+}

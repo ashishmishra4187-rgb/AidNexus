@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:aid;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+aid:
+  admin-email: admin@example.test
+  admin-password: test-only-admin-password

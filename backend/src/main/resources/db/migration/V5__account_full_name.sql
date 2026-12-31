@@ -1,0 +1,1 @@
+ALTER TABLE accounts ADD COLUMN full_name VARCHAR(120);

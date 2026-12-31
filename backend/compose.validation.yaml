@@ -1,0 +1,27 @@
+services:
+  mail:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1::8025"]
+  sms:
+    image: python:3.13-alpine
+    command: ["python", "-u", "/simulator.py"]
+    volumes: ["./ops/sms.py:/simulator.py:ro"]
+  kafka:
+    extends:
+      file: compose.extras.yaml
+      service: kafka
+  api:
+    image: backend-api:latest
+    ports: !override
+      - "127.0.0.1::8080"
+    environment:
+      ADMIN_EMAIL: admin@example.test
+      ADMIN_PASSWORD: test-only-admin-password
+      SPRING_MAIL_HOST: mail
+      SPRING_MAIL_PORT: 1025
+      SMS_URL: http://sms:8081/send
+      KAFKA_BROKERS: kafka:9092
+  db:
+    volumes: !override []
+    tmpfs:
+      - /var/lib/postgresql/data

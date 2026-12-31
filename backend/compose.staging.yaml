@@ -1,0 +1,11 @@
+services:
+  api:
+    image: backend-api:latest
+    restart: unless-stopped
+    env_file: .env.staging
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+    ports: ["127.0.0.1:8080:8080"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]

@@ -1,0 +1,27 @@
+services:
+  api:
+    environment:
+      OSRM_URL: http://roads:5000
+    depends_on:
+      roads:
+        condition: service_started
+  roads:
+    image: osrm/osrm-backend:v5.25.0
+    volumes:
+      - ${OSM_FILE:?set OSM_FILE to a local .osm or .osm.pbf extract}:/input/map:ro
+    entrypoint: ["/bin/sh","-ec"]
+    environment:
+      INPUT_FILE: ${OSM_FILE}
+    command:
+      - |
+        cd /tmp
+        case "$$INPUT_FILE" in
+          *.osm.pbf) f=map.osm.pbf ;;
+          *.osm) f=map.osm ;;
+          *) echo 'Expected .osm or .osm.pbf'; exit 1 ;;
+        esac
+        cp /input/map "$$f"
+        osrm-extract -p /opt/car.lua "$$f"
+        osrm-partition map.osrm
+        osrm-customize map.osrm
+        exec osrm-routed --algorithm mld map.osrm

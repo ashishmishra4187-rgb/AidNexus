@@ -1,0 +1,18 @@
+﻿{
+  "expo": {
+    "name": "AidNexus Volunteer",
+    "slug": "aidnexus-volunteer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "plugins": [
+      [
+        "expo-location",
+        { "locationWhenInUsePermission": "Share your current position during an active AidNexus delivery." }
+      ],
+      "expo-sqlite",
+      "expo-secure-store"
+    ],
+    "ios": { "bundleIdentifier": "in.aidnexus.volunteer" },
+    "android": { "package": "in.aidnexus.volunteer" }
+  }
+}

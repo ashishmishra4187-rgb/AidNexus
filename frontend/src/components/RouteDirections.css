@@ -1,0 +1,38 @@
+.trip-directions {
+  border: 1px solid var(--gw-line, color-mix(in srgb, currentColor 18%, transparent));
+  border-radius: 16px;
+  overflow: hidden;
+}
+.trip-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  gap: 8px;
+}
+.trip-summary strong, .trip-directions svg { color: var(--gw-accent); }
+.trip-directions ol {
+  max-height: min(40vh, 340px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.live .trip-directions li button {
+  display: grid;
+  grid-template-columns: 22px minmax(0,1fr) auto;
+  width: 100%;
+  text-align: start;
+  border: 0;
+  border-top: 1px solid var(--gw-line, color-mix(in srgb, currentColor 18%, transparent));
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.live .trip-directions li button:is(:hover,[aria-pressed=true]) {
+  background: color-mix(in srgb, var(--gw-accent) 13%, transparent);
+}
+.live .trip-directions li button:focus-visible { outline-offset: -3px; }
+.live .trip-directions li small { display: block; font-weight: 400; }

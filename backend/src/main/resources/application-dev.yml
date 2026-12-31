@@ -1,0 +1,9 @@
+server:
+  address: 127.0.0.1
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev
+  datasource:
+    url: jdbc:h2:file:./data/aidnexus;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
