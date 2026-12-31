@@ -27,7 +27,7 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
       - run: mvn -B -ntp verify
-      - run: docker build -t backend-api:latest .
+      - run: docker build --build-arg ARTIFACT=verified -t backend-api:latest .
       - name: Pull isolated test services
         run: |
           for image in postgis/postgis:16-3.4 redis:7-alpine axllent/mailpit:latest python:3.13-alpine apache/kafka:4.1.1 osrm/osrm-backend:v5.25.0

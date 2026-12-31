@@ -7,6 +7,7 @@
     "start": "expo start",
     "android": "expo start --android"
   },
+  "overrides": { "@expo/fingerprint": { "minimatch": "11.0.31" } },
   "dependencies": {
     "expo": "~58.1.5",
     "expo-crypto": "^58.0.0",
