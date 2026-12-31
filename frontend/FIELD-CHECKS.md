@@ -27,3 +27,5 @@ Open Forecast and select a resource. The check uses 98 complete UTC days for 14 
 ## Automated checks
 
 Run npm run test:integration with the packaged sibling backend, JDK 21 and Chrome installed. This uses an isolated database, local SMS and SMTP receivers and simulated GPS. Run npm run test:field for translation keys, forecast fixtures and offline browser tests on the production build. Use Node 26 for the TypeScript test imports.
+
+During an active trip, load guidance online before disconnecting. OSRM can supply up to two alternate road routes. After two off-route fixes, guidance can switch to a previously downloaded path within 30 metres. It pauses outside coverage. This uses memory only and cannot calculate an arbitrary new route or see new closures offline. Reconnect for a fresh route. The offline startup overview remains separate.

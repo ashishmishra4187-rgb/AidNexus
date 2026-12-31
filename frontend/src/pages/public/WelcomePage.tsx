@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { api } from '../../api/client'
 import { prefs } from '../../display'
 import { Language } from '../../preferences'
 import { Link } from 'react-router-dom'
@@ -43,23 +44,20 @@ const questionsHi = [["क्या अनुरोध भेजने पर �
   ["स्वयंसेवक या प्रदाता कैसे बनूँ?","पंजीकरण के समय “स्वयंसेवक” या “प्रदाता / एनजीओ” चुनें। अगर आपका नागरिक खाता है तो “खाता” से आवेदन करें। समीक्षा के दौरान नागरिक सेवाएँ मिलती रहेंगी। निर्णय “खाता” में देखें और स्वीकृति मिलने पर फिर से साइन इन करें।"]]
 
 function Impact({ hi }: { hi: boolean }) {
-  const [running] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [counts, setCounts] = useState({people: 4286, trips: 846, food: 6375, water: 4250, hygiene: 2125})
-  useEffect(() => {
-    if (!running) return
-    const timer = window.setInterval(() => {
-      const group = 1 + Math.floor(Math.random() * 8)
-      setCounts(c => ({people: c.people + group, trips: c.trips + 1, food: c.food + group, water: c.water + group, hygiene: c.hygiene + group}))
-    }, 3000)
-    return () => window.clearInterval(timer)
-  }, [running])
-  const total = counts.food + counts.water + counts.hygiene
-  const food = 100 * counts.food / total
-  const water = 100 * counts.water / total
+  type ImpactTotals = Record<'people' | 'trips' | 'confirmed' | 'open' | 'closed', number>
+  const { data: counts } = useQuery({
+    queryKey: ['public-impact'],
+    queryFn: async () => (await api.get<ImpactTotals>('/impact')).data,
+    refetchInterval: 60000,
+  })
+  if (!counts) return null
+  const total = counts.confirmed + counts.open + counts.closed
+  const confirmed = 100 * counts.confirmed / (total || 1)
+  const open = 100 * counts.open / (total || 1)
   const categories = [
-    [hi ? 'भोजन' : 'Food', food, '#00675d'],
-    [hi ? 'पानी' : 'Water', water, '#3677ad'],
-    [hi ? 'स्वच्छता किट' : 'Hygiene kits', 100 - food - water, '#df9636'],
+    [hi ? 'पुष्ट' : 'Confirmed', confirmed, '#00675d'],
+    [hi ? 'खुले' : 'Open', open, '#3677ad'],
+    [hi ? 'रद्द या अस्वीकृत' : 'Cancelled or rejected', 100 * counts.closed / (total || 1), '#df9636'],
   ] as const
   return (
     <section className="impact" aria-labelledby="impact-title">
@@ -67,8 +65,8 @@ function Impact({ hi }: { hi: boolean }) {
         <strong id="impact-title">{hi ? 'राहत कार्य का प्रभाव' : 'Relief impact'}</strong>
       </div>
       <figure className="supply-chart">
-        <figcaption>{hi ? 'वितरित सामग्री' : 'Items distributed'}</figcaption>
-        <div aria-hidden="true" className="supply-pie" style={{background: 'conic-gradient(#00675d 0 ' + food + '%, #3677ad 0 ' + (food + water) + '%, #df9636 0)'}} />
+        <figcaption>{hi ? 'अनुरोध की स्थिति' : 'Request status'}</figcaption>
+        <div aria-hidden="true" className="supply-pie" style={{background: !total ? '#91a5a4' : 'conic-gradient(#00675d 0 ' + confirmed + '%, #3677ad 0 ' + (confirmed + open) + '%, #df9636 0)'}} />
         <ul>
           {categories.map(([label, percent, color]) => (
             <li key={label}><span style={{backgroundColor:color}} />{label}<b>{percent.toFixed(1)}%</b></li>
@@ -77,9 +75,9 @@ function Impact({ hi }: { hi: boolean }) {
       </figure>
       <dl>
         {[
-          {icon: Users, label: hi ? 'लोगों को सहायता मिली' : 'People helped', value: counts.people},
-          {icon: Truck, label: hi ? 'डिलीवरी पूरी हुईं' : 'Deliveries completed', value: counts.trips},
-          {icon: PackageOpen, label: hi ? 'सामग्री वितरित की गई' : 'Items distributed', value: total},
+          {icon: Users, label: hi ? 'पुष्ट अनुरोधों में लोग' : 'People on confirmed requests', value: counts.people},
+          {icon: Truck, label: hi ? 'पुष्ट डिलीवरी' : 'Confirmed deliveries', value: counts.trips},
+          {icon: PackageOpen, label: hi ? 'कुल अनुरोध' : 'Total requests', value: total},
         ].map(({icon: Symbol, label, value}) => (
           <div key={label}>
             <dt><Symbol size={21} aria-hidden="true" />{label}</dt>

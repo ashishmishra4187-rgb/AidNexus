@@ -65,7 +65,7 @@ public class SecurityConfig {
         converter.setJwtGrantedAuthoritiesConverter(roles);
         return http.csrf(c -> c.disable()).cors(c -> c.configurationSource(r -> cors))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/register","/api/auth/approval","/api/auth/login",
+                .authorizeHttpRequests(a -> a.requestMatchers("/api/impact","/api/auth/register","/api/auth/approval","/api/auth/login",
                         "/api/auth/refresh","/api/auth/forgot-password","/api/auth/reset-password",
                         "/swagger-ui/**","/swagger-ui.html","/v3/api-docs/**","/actuator/health","/error","/ws")
                         .permitAll()

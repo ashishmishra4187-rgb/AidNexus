@@ -22,9 +22,15 @@ const roads = createServer((req,res)=>{
   const [longitude,latitude] = req.url.split('/driving/')[1].split(';')[0].split(',').map(Number)
   origins.push([longitude,latitude])
   res.setHeader('Content-Type','application/json')
+  const alternate = [longitude+0.002, latitude]
+  const end = [longitude,latitude+0.0001]
   res.end(JSON.stringify({routes:[{duration:10,distance:11,geometry:{coordinates:[[longitude,latitude],[longitude,latitude+0.0001]]},
     legs:[{steps:[{distance:11,name:'',maneuver:{type:'depart',location:[longitude,latitude]}},
-      {distance:0,name:'',maneuver:{type:'arrive',location:[longitude,latitude+0.0001]}}]}]}]}))
+      {distance:0,name:'',maneuver:{type:'arrive',location:[longitude,latitude+0.0001]}}]}]},
+    {duration:90,distance:400,geometry:{coordinates:[[longitude,latitude],alternate,end]},
+      legs:[{steps:[{distance:200,name:'',maneuver:{type:'depart',location:[longitude,latitude]}},
+        {distance:200,name:'',maneuver:{type:'turn',modifier:'left',location:alternate}},
+        {distance:0,name:'',maneuver:{type:'arrive',location:end}}]}]}]}))
 })
 await new Promise(resolve=>roads.listen(0,'127.0.0.1',resolve))
 const mail = []
@@ -578,6 +584,16 @@ try {
   await p.context().setGeolocation({latitude:28.711,longitude:77.211})
   await p.getByText('Near destination. Check the drop-off location.',{exact:true}).waitFor({timeout:25000})
   assert.deepEqual(origins.at(-1),[77.211,28.711])
+  const beforeOffline = origins.length
+  await p.context().setOffline(true)
+  await p.context().setGeolocation({latitude:28.711,longitude:77.2128})
+  await p.locator('.trip-summary').getByText(/Checking route deviation/).waitFor()
+  await p.context().setGeolocation({latitude:28.711,longitude:77.213})
+  await p.locator('.trip-summary').getByText(/Saved route/).waitFor()
+  assert.equal(origins.length,beforeOffline)
+  await p.context().setOffline(false)
+  await p.getByText('Near destination. Check the drop-off location.',{exact:true}).waitFor()
+  assert.deepEqual(origins.at(-1),[77.213,28.711])
   await button('Stop navigation')
   await p.context().setGeolocation({latitude:28.705,longitude:77.205})
   console.log('GPS guidance and rerouting passed')

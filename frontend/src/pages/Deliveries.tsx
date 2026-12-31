@@ -355,10 +355,10 @@ export function Deliveries({ admin, view }: { admin: boolean; view?: 'pickup' | 
                     run={() => advance('FAILED')}
                   />
                 )}
-                {admin && !t.returned && t.status === 'FAILED' && (
+                {admin && !t.returned && (t.status === 'FAILED' || (t.status === 'CONFIRMED' && t.delivered_quantity < t.quantity)) && (
                   <Action
-                    label={localize("Return stock")}
-                    confirm={localize("Confirm stock was returned?")}
+                    label={localize("Return stock") + " (" + (t.quantity - t.delivered_quantity) + ")"}
+                    confirm={localize("Confirm stock was returned?") + " (" + (t.quantity - t.delivered_quantity) + ")"}
                     run={() => api.post('/deliveries/' + t.id + '/return')}
                   />
                 )}

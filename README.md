@@ -11,4 +11,4 @@ AidNexus coordinates disaster relief requests, inventory, volunteers and deliver
 
 Use JDK 21 and Maven in the backend directory to run `mvn package`. In frontend, use Node 26 and run `npm ci`, `npm run lint`, `npm run test:field` and `npm run test:integration`. The browser tests require Chrome. Start the frontend with `npm run dev` and the API on port 8080.
 
-Supply local secrets separately. The homepage impact counters and animated dashboard cards use generated figures. Live totals are shown separately on the admin dashboard.
+Supply local secrets separately. The public chart groups requests by status. People are summed per confirmed request and may include repeat recipients. The admin dashboard reads operational totals from the API.

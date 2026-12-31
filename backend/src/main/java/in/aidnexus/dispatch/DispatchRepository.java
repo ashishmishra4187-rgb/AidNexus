@@ -80,11 +80,16 @@ public class DispatchRepository {
     }
 
     public void restore(UUID id, Map<String,Object> a) {
+        var delivery = lock(id);
+        int issued = (int)a.get("quantity");
+        int delivered = (int)delivery.get("delivered_quantity");
+        int received = issued == delivered ? issued : issued - delivered;
+        Db.require(received > 0 && received <= issued, "Invalid returned quantity");
         db.change("""
             update deliveries set returned=true,version=version+1 where id=? and returned=false
-            and (status='FAILED' or (status='CONFIRMED' and exists(select 1 from resources where id=? and reusable)))
-            """,id,a.get("resource_id"));
+            and (status='FAILED' or (status='CONFIRMED' and (delivered_quantity < ? or exists(select 1 from resources where id=? and reusable))))
+            """,id,issued,a.get("resource_id"));
         db.change("update stock set on_hand=on_hand+? where warehouse_id=? and resource_id=?",
-                a.get("quantity"),a.get("warehouse_id"),a.get("resource_id"));
+                received,a.get("warehouse_id"),a.get("resource_id"));
     }
 }

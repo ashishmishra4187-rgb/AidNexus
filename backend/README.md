@@ -88,7 +88,7 @@ Other clients send Authorization: Bearer followed by a space and the token. Toke
 10. Send IN_TRANSIT with zero, then DELIVERED with full quantity or PARTIAL with the actual quantity.
     Citizen or administrator sends CONFIRMED with that same quantity. A FAILED shipment reopens demand.
     POST /deliveries/{id}/return only when all failed goods or all confirmed reusable items have physically returned.
-    Reconcile partial returns manually. GET /dashboard, /shortages and /audit/{subject} require admin access.
+    After recipient confirmation, admins can confirm warehouse receipt of the undelivered balance once under Deliveries. GET /dashboard, /shortages and /audit/{subject} require admin access.
 
 ## Maps and events
 

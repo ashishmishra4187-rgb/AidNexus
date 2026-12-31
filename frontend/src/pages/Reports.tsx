@@ -3,7 +3,7 @@ import { notification } from '../lib/references'
 import { localize, prefs, systemMessage } from '../display'
 import { Workload, History } from './Insights'
 import { GeoMap } from '../components/GeoMap'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, message } from '../api/client'
 import { locationOf, time, useRecords } from '../hooks/useRecords'
@@ -64,29 +64,10 @@ function DeliverySummary() {
   )
 }
 
-function nextMetrics(previous?: Record<string, number>) {
-  const random = (max: number) => 1 + Math.floor(Math.random() * max)
-  const totalRequests = previous ? previous.totalRequests + random(4) + 2 : 900 + random(200)
-  const openCriticalRequests = previous ? previous.openCriticalRequests + 1 : 15 + random(15)
-  const activeVolunteers = previous ? previous.activeVolunteers + 1 : 30 + random(20)
-  const activeDeliveries = previous ? previous.activeDeliveries + random(2) : activeVolunteers + random(12)
-  const confirmedRequests = previous
-    ? Math.min(totalRequests - openCriticalRequests - activeDeliveries,
-        Math.ceil(totalRequests * previous.confirmedRequests / previous.totalRequests) + random(2))
-    : Math.round(totalRequests * (55 + random(12)) / 100)
-  return {totalRequests, confirmedRequests, openCriticalRequests, activeDeliveries, activeVolunteers,
-    fulfilmentPercent: Math.round(10000 * confirmedRequests / totalRequests) / 100}
-}
-
 export function Dashboard() {
-  const [sample, setSample] = useState(() => nextMetrics())
-  useEffect(() => {
-    const timer = window.setInterval(() => setSample(prev => nextMetrics(prev)), 3000)
-    return () => window.clearInterval(timer)
-  }, [])
   const q = useQuery({
     queryKey: ['dashboard'],
-    refetchInterval: 10000,
+    refetchInterval: 3000,
     staleTime: 0,
     queryFn: async () => (await api.get<Record<string, number>>('/dashboard')).data,
   })
@@ -94,9 +75,8 @@ export function Dashboard() {
   if (q.error) return <p role="alert">{message(q.error)}</p>
   return (
     <>
-      <small>{localize("Simulated totals · Updated every 3 seconds")}</small>
       <div className="grid grid-cols-2 gap-md lg:grid-cols-3">
-        {Object.entries(sample).map(([name, n]) => (
+        {Object.entries(q.data).map(([name, n]) => (
           <article className="panel" key={name}>
             <strong className="text-headline-lg text-[color:var(--gw-accent)]">
               {n}
@@ -105,14 +85,6 @@ export function Dashboard() {
             <span className="capitalize">{localize(name.replace(/([A-Z])/g, ' $1'))}</span>
             {metricHints[name] && <small>{localize(metricHints[name])}</small>}
           </article>
-        ))}
-      </div>
-      <h2>{localize("Live activity")}</h2>
-      <div className="flex flex-wrap gap-md">
-        {Object.entries(q.data).map(([name, value]) => (
-          <span className="capitalize" key={name}>
-            {localize(name.replace(/([A-Z])/g, ' $1'))} · <strong>{value}{name === 'fulfilmentPercent' ? '%' : ''}</strong>
-          </span>
         ))}
       </div>
       <small>{localize("Totals updated")} · {time(new Date(q.dataUpdatedAt).toISOString())}</small>

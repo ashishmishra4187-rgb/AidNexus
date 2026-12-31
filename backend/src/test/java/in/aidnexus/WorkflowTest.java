@@ -140,6 +140,10 @@ class WorkflowTest {
         call(citizen,"/api/deliveries/"+task+"/position",null,404);
         call(volunteer,"/api/audit/"+task,null,403);
         assertEquals(0,get(provider,"stock").get(0).get("on_hand").asInt());
+        var impact = get(null,"impact");
+        assertEquals(1,impact.get("confirmed").asInt());
+        assertEquals(1,impact.get("trips").asInt());
+        assertEquals(5,impact.size());
         assertEquals(1,get(admin,"dashboard").get("confirmedRequests").asInt());
         assertEquals("CONFIRMED",get(citizen,"requests").get(0).get("status").asString());
         assertFalse(get(citizen,"notifications").isEmpty());

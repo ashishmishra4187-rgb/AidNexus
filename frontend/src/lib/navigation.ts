@@ -7,6 +7,7 @@ type Step = {
   maneuver: { type: string; modifier?: string; exit?: number; location: [number, number] }
 }
 export type RoadRoute = {
+  alternatives?: RoadRoute[]
   distance: number
   duration: number
   geometry: { coordinates: [number, number][] }

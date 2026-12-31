@@ -56,14 +56,18 @@ public class RoadNetwork {
             """,id).isEmpty(),"Route blocked");
         if (endpoint.isBlank()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Configure OSRM_URL");
         var uri=URI.create(endpoint+"/route/v1/driving/"+(origin==null ? row.get("x") : origin.longitude())+","+(origin==null ? row.get("y") : origin.latitude())+";"+
-                row.get("lon")+","+row.get("lat")+"?overview=full&geometries=geojson&steps=true&radiuses="+(origin==null ? "500;500" : "50;100"));
+                row.get("lon")+","+row.get("lat")+"?overview=full&geometries=geojson&steps=true&alternatives=true&radiuses="+(origin==null ? "500;500" : "50;100"));
         try {
             var result=http.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(6)).GET().build(),
                     HttpResponse.BodyHandlers.ofString());
             if (result.statusCode()==400) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY);
             if (result.statusCode()!=200) throw new ResponseStatusException(HttpStatus.BAD_GATEWAY);
-            var route=json.readTree(result.body()).path("routes").path(0);
+            var routes=json.readTree(result.body()).path("routes");
+            var route=routes.path(0);
             if (!route.isObject()) throw new ResponseStatusException(HttpStatus.BAD_GATEWAY);
+            var alternatives = json.createArrayNode();
+            for (int i=1; i<routes.size() && i<=2; i++) alternatives.add(routes.get(i));
+            ((tools.jackson.databind.node.ObjectNode)route).set("alternatives", alternatives);
             return route;
         } catch (java.io.IOException | InterruptedException failure) {
             if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
