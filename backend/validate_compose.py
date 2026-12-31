@@ -60,13 +60,13 @@ def subscribers():
 def extended(port, admin):
     inbox = dc('port', 'mail', '8025').split(':')[-1]
     target = 'citizen@example.test'
-    old = request(port, '/api/auth/login', data={'email':target,'password':ENV['ADMIN_PASSWORD']})
+    old = request(port, '/api/auth/login', data={'email':target,'password':'workflow-test-16'})
     request(port, '/api/auth/forgot-password', data={'email':target})
     wait_for(lambda: request(inbox, '/api/v1/messages')['total']>0)
     msg_id = request(inbox,'/api/v1/messages')['messages'][0]['ID']
     message = request(inbox, '/api/v1/message/'+msg_id)['Text']
     reset = re.search(r'[A-Za-z0-9_-]{43}',message).group()
-    payload = {'token':reset, 'password':secrets.token_hex(16)}
+    payload = {'token':reset, 'password':secrets.token_hex(8)}
     request(port,'/api/auth/reset-password',data=payload)
     for path,token,body,expected in [('me',old['token'],None,401),
             ('auth/refresh',None,{'refreshToken':old['refreshToken']},401),
