@@ -97,3 +97,7 @@ On macOS or Linux, replace `.\mvnw.cmd verify` with `sh mvnw verify`. GitHub Act
 - [Volunteer mobile app](frontend/mobile/README.md)
 - [Offline, GPS and messaging checks](frontend/FIELD-CHECKS.md)
 - [Deployment configuration](frontend/DEPLOYMENT.md)
+
+## Production hosting
+
+See the [HTTPS deployment and recovery runbook](ops/README.md) for the single-server release workflow, gateway configuration and backup schedule.

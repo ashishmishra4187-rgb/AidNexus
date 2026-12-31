@@ -1,0 +1,57 @@
+name: aidnexus
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aidnexus
+      POSTGRES_DB: aidnexus
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "aidnexus", "-d", "aidnexus"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  api:
+    image: aidnexus-api:${RELEASE:?required}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      FRONTEND_ORIGIN: https://${SITE_HOST:?required}
+      DB_URL: jdbc:postgresql://db:5432/aidnexus
+      DB_USER: aidnexus
+      DB_PASSWORD: ${DB_PASSWORD:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      OSRM_URL: ${OSRM_URL:-}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: "true"
+      MAIL_FROM: ${MAIL_FROM:-}
+      SMS_URL: ${SMS_URL:-}
+      SMS_TOKEN: ${SMS_TOKEN:-}
+  web:
+    image: aidnexus-web:${RELEASE:?required}
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?required}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - certs:/data
+    depends_on: [api]
+volumes:
+  database:
+  certs:

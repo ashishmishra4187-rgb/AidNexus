@@ -16,3 +16,9 @@ backend/data/
 backend/application-dev.properties
 frontend/tests/*.png
 frontend/tests/preview.html
+ops/production.env
+ops/backups/
+*.dump
+*.pem
+*.key
+*.env.local
