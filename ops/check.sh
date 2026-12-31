@@ -3,12 +3,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 [ "${GITHUB_ACTIONS:-}" = true ] || exit 1
 export RELEASE=ci SITE_HOST=localhost DB_PASSWORD=$(openssl rand -hex 24)
-export OTP_GATEWAY_URL=https://gateway.invalid/send OTP_GATEWAY_TOKEN=test-only
+export SPRING_MAIL_HOST=mail SPRING_MAIL_PORT=1025 MAIL_FROM=admin@example.test
 export JWT_SECRET=$(openssl rand -hex 32)
-dc() { docker compose -p aidnexus-ci -f production.yaml "$@"; }
+dc() { docker compose -p aidnexus-ci -f production.yaml -f ci.yaml "$@"; }
 dc up -d
 trap 'dc down -v' EXIT
-curl -kfsS --retry 35 --retry-all-errors --retry-delay 3 https://localhost/ready -o /tmp/ready || { dc logs --tail 40 api; exit 1; }
+curl -kfsS --retry 35 --retry-all-errors --retry-delay 3 https://localhost/ready -o /tmp/ready || { dc logs --tail 180 api; exit 1; }
 grep -q UP /tmp/ready
 curl -kfsS https://localhost/ | grep -qi '<html'
 curl -kfsS https://localhost/api/impact >/dev/null
