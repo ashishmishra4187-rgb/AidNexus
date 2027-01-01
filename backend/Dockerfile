@@ -10,7 +10,7 @@ COPY target/*.jar /app/target/
 
 FROM ${ARTIFACT} AS artifact
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=artifact /app/target/*.jar app.jar
 USER 10001:10001
