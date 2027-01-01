@@ -49,7 +49,8 @@ public class RequestLimits extends OncePerRequestFilter {
             long now = System.currentTimeMillis()/1000;
             boolean recovery = path.endsWith("/forgot-password") || path.endsWith("/reset-password");
             boolean login = path.startsWith("/api/auth/");
-            int limit = recovery ? 6 : login ? 45 : 600;
+            boolean credentials = path.equals("/api/auth/login") || path.equals("/api/auth/register");
+            int limit = recovery ? 6 : credentials ? 12 : login ? 45 : 600;
             String key = req.getRemoteAddr()+":"+(login ? path : "api");
             if (count(key,now/60)>limit) {
                 res.setStatus(429);

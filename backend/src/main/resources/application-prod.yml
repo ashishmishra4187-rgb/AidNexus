@@ -1,3 +1,11 @@
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+  tomcat:
+    max-parameter-count: 200
 spring:
   datasource:
     url: ${DB_URL}

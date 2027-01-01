@@ -106,7 +106,7 @@ export async function signIn(email: string, password: string) {
   clearSession()
   const current = generation
   const normalized = email.trim().toLowerCase()
-  const response = await auth.post<Tokens>('/auth/login', { email:normalized, password })
+  const response = await auth.post<Tokens>('/auth/login', { email:normalized, password }, { timeout: 180000 })
   if (current !== generation) throw new Error('Sign-in interrupted.')
   tokens = response.data
   try {
