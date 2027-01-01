@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../../api/client'
+import { useEffect, useState } from 'react'
+import { auth as publicApi } from '../../api/client'
 import { prefs } from '../../display'
 import { Language } from '../../preferences'
 import { Link } from 'react-router-dom'
@@ -43,14 +44,31 @@ const questionsHi = [["क्या अनुरोध भेजने पर �
   ["रद्द किया हुआ अनुरोध कहाँ मिलेगा?","“अनुरोध इतिहास” खोलें। रद्द होने के बाद अनुरोध “मेरे अनुरोध” से हट जाता है।"],
   ["स्वयंसेवक या प्रदाता कैसे बनूँ?","पंजीकरण के समय “स्वयंसेवक” या “प्रदाता / एनजीओ” चुनें। अगर आपका नागरिक खाता है तो “खाता” से आवेदन करें। समीक्षा के दौरान नागरिक सेवाएँ मिलती रहेंगी। निर्णय “खाता” में देखें और स्वीकृति मिलने पर फिर से साइन इन करें।"]]
 
+type ImpactTotals = Record<'people' | 'trips' | 'confirmed' | 'open' | 'closed', number>
+
+const demoImpact: ImpactTotals[] = [
+  { confirmed: 72, open: 36, closed: 12, people: 265, trips: 72 },
+  { confirmed: 81, open: 30, closed: 12, people: 298, trips: 81 },
+  { confirmed: 87, open: 26, closed: 13, people: 319, trips: 87 },
+  { confirmed: 92, open: 41, closed: 13, people: 341, trips: 92 },
+]
+
 function Impact({ hi }: { hi: boolean }) {
-  type ImpactTotals = Record<'people' | 'trips' | 'confirmed' | 'open' | 'closed', number>
-  const { data: counts } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ['public-impact'],
-    queryFn: async () => (await api.get<ImpactTotals>('/impact')).data,
-    refetchInterval: 60000,
+    queryFn: async () => (await publicApi.get<ImpactTotals>('/impact')).data,
+    refetchInterval: 15000,
   })
-  if (!counts) return null
+  const live = data && data.confirmed + data.open + data.closed > 0 ? data : null
+  const [frame, setFrame] = useState(0)
+  useEffect(() => {
+    if (live) return
+    const timer = window.setInterval(() => setFrame(i => (i + 1) % demoImpact.length), 8000)
+    return () => window.clearInterval(timer)
+  }, [live])
+  const counts = live ?? demoImpact[frame]
+  const source = !live ? (hi ? 'डेमो डेटा' : 'Demo data')
+    : isError ? (hi ? 'पिछला अपडेट' : 'Last known') : (hi ? 'लाइव' : 'Live')
   const total = counts.confirmed + counts.open + counts.closed
   const confirmed = 100 * counts.confirmed / (total || 1)
   const open = 100 * counts.open / (total || 1)
@@ -63,6 +81,7 @@ function Impact({ hi }: { hi: boolean }) {
     <section className="impact" aria-labelledby="impact-title">
       <div className="impact-heading">
         <strong id="impact-title">{hi ? 'राहत कार्य का प्रभाव' : 'Relief impact'}</strong>
+        <small style={{ color: 'var(--teal)', background: '#d7eee8', borderRadius: 20, padding: '4px 12px', fontSize: 13, fontWeight: 600 }}>{source}</small>
       </div>
       <figure className="supply-chart">
         <figcaption>{hi ? 'अनुरोध की स्थिति' : 'Request status'}</figcaption>
