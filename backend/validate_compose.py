@@ -3,6 +3,8 @@ import concurrent.futures
 import json
 import os
 import secrets
+import tempfile
+import base64
 import shutil
 import subprocess
 import time
@@ -13,7 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = 'aidcheck' + secrets.token_hex(6)
-ENV = {**os.environ, 'JWT_SECRET': secrets.token_hex(32), 'DB_PASSWORD': secrets.token_hex(24),
+ENV = {**os.environ, 'ADMIN_MFA_SETUP_CODE': secrets.token_hex(24),
+       'ADMIN_MFA_KEY': base64.b64encode(secrets.token_bytes(32)).decode(), 'JWT_SECRET': secrets.token_hex(32), 'DB_PASSWORD': secrets.token_hex(24),
        'ADMIN_EMAIL': 'admin@example.test', 'ADMIN_PASSWORD': 'test-only-admin-password'}
 ENV.update(OSM_FILE='./ops/sample.osm', AID_TEST_ROADS='true', GRAFANA_PASSWORD=secrets.token_hex(24))
 COMPOSE = ['docker', 'compose', '-p', PROJECT, '-f', 'compose.yaml', '-f', 'compose.roads.yaml',
@@ -118,8 +121,11 @@ def validate():
     wait_for(lambda: subscribers() == '2')
     print('PostGIS', sql('select postgis_lib_version()'), 'Redis subscribers', subscribers(), flush=True)
     ENV.update(AID_VALIDATION_PORT=ports[0], AID_SOCKET_PORT=ports[1])
-    subprocess.run([shutil.which('mvn') or str(ROOT / 'mvnw.cmd'), '-B', '-ntp', '-Dtest=ComposeIT', 'test'],
-                   check=True, env=ENV, cwd=ROOT)
+    with tempfile.TemporaryDirectory() as directory:
+        ticket = Path(directory) / 'validation-session'
+        subprocess.run([shutil.which('mvn') or str(ROOT / 'mvnw.cmd'), '-B', '-ntp', '-Dtest=ComposeIT', 'test'],
+                       check=True, env={**ENV, "VALIDATION_SESSION": str(ticket)}, cwd=ROOT)
+        token = ticket.read_text(encoding="utf-8")
     if sql('select count(*) from requests') != '3':
         raise RuntimeError('Expected three requests from workflow')
     dc('exec', '-T', 'db', 'sh', '-ec',
@@ -130,8 +136,6 @@ def validate():
         if sql(query) != sql(query, 'restored'):
             raise RuntimeError('Restored data mismatch for ' + query)
     print('Restore checks passed', flush=True)
-    token = request(port, '/api/auth/login', data={'email': ENV['ADMIN_EMAIL'],
-                                                 'password': ENV['ADMIN_PASSWORD']})['token']
     before = request(port, '/api/notifications', token)
     dc('stop', 'redis')
     try:

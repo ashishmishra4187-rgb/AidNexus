@@ -63,7 +63,12 @@ public class SecurityConfig {
         roles.setAuthorityPrefix("ROLE_");
         var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(roles);
-        return http.csrf(c -> c.disable()).cors(c -> c.configurationSource(r -> cors))
+        return http.csrf(c -> c.ignoringRequestMatchers(
+                        r -> Optional.ofNullable(r.getHeader("Authorization")).orElse("").startsWith("Bearer "),
+                        r -> Set.of("/api/auth/login","/api/auth/register","/api/auth/approval","/api/auth/refresh",
+                                "/api/auth/forgot-password","/api/auth/reset-password").contains(r.getServletPath())
+                                && "POST".equals(r.getMethod()) && r.getContentType() != null
+                                && "application/json".equalsIgnoreCase(r.getContentType().split(";")[0].trim()))).cors(c -> c.configurationSource(r -> cors))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a.requestMatchers("/api/impact","/api/auth/register","/api/auth/approval","/api/auth/login",
                         "/api/auth/refresh","/api/auth/forgot-password","/api/auth/reset-password",

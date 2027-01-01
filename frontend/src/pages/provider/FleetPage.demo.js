@@ -99,15 +99,15 @@ export function setup(events) {
       newTr.setAttribute('data-org', orgKey)
       newTr.innerHTML =
         '<td class="px-lg py-md font-headline text-title-lg text-light-on-surface tracking-wider break-words max-w-xs">' +
-        reg +
         '</td>' +
         '<td class="px-md py-md font-body text-body-md text-light-on-surface">' +
-        orgName +
         '</td>' +
         '<td class="px-md py-md text-right font-headline text-title-lg text-light-on-surface tabular-nums">' +
-        cap.toLocaleString() +
         ' kg</td>' +
         '<td class="px-lg py-md text-right"></td>'
+      newTr.cells[0].textContent = reg
+      newTr.cells[1].textContent = orgName
+      newTr.cells[2].textContent = cap.toLocaleString() + ' kg'
       desktopBody.appendChild(newTr)
 
       var newCard = document.createElement('div')
@@ -117,15 +117,16 @@ export function setup(events) {
       newCard.innerHTML =
         '<div class="flex flex-col gap-xs min-w-0">' +
         '<span class="font-headline text-title-lg text-light-on-surface tracking-wider break-words">' +
-        reg +
         '</span>' +
         '<span class="font-body text-body-md text-light-on-surface-variant">' +
-        orgName +
         '</span>' +
         '</div>' +
         '<span class="font-headline text-display-lg-mobile font-bold text-light-on-surface tabular-nums shrink-0">' +
-        cap.toLocaleString() +
         ' kg</span>'
+      var values = newCard.querySelectorAll('span')
+      values[0].textContent = reg
+      values[1].textContent = orgName
+      values[2].textContent = cap.toLocaleString() + ' kg'
       mobileList.appendChild(newCard)
 
       drawer.hidden = true

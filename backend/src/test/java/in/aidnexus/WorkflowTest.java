@@ -19,7 +19,12 @@ class WorkflowTest {
     private final ObjectMapper json = new ObjectMapper();
 
     JsonNode call(String token,String path,Object body,int status) throws Exception {
+        return call(token,path,body,status,null,null);
+    }
+
+    JsonNode call(String token,String path,Object body,int status,String ticket,String answer) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://localhost:"+port+path));
+        if (ticket!=null) request.header("X-MFA-Ticket",ticket).header("X-MFA-Answer",answer);
         if (token!=null) request.header("Authorization","Bearer "+token);
         if (body!=null) request.header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));
@@ -32,8 +37,17 @@ class WorkflowTest {
     JsonNode get(String token,String path) throws Exception { return post(token,path,null); }
 
     String login(String user) throws Exception {
-        return post(null,"auth/login",Map.of("email",user+"@example.test","password",user.equals("admin") ? "test-only-admin-password" : "workflow-test-16"))
-                .get("token").asString();
+        var input = Map.of("email",user+"@example.test","password",user.equals("admin") ? "test-only-admin-password" : "workflow-test-16");
+        var result = post(null,"auth/login",input);
+        if (user.equals("admin") && socketPort != 0) {
+            assertEquals("setup",result.get("stage").asString());
+            var enroll = call(null,"/api/auth/login",input,200,result.get("ticket").asString(),System.getenv("ADMIN_MFA_SETUP_CODE"));
+            String otp = new dev.samstevens.totp.code.DefaultCodeGenerator()
+                    .generate(enroll.get("secret").asString(), java.time.Instant.now().getEpochSecond()/30);
+            result = call(null,"/api/auth/login",input,200,enroll.get("ticket").asString(),otp);
+            java.nio.file.Files.writeString(java.nio.file.Path.of(System.getenv("VALIDATION_SESSION")),result.get("token").asString());
+        }
+        return result.get("token").asString();
     }
 
     @Test

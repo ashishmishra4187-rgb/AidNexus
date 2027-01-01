@@ -102,7 +102,6 @@ export function setup() {
                   '<input id="split-new-qty" type="number" min="1" max="' +
                   (a.qty - 1) +
                   '" step="1" value="' +
-                  splitQtyInputVal +
                   '" inputmode="numeric" class="w-full min-h-2xl px-md rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">' +
                   '</div>' +
                   '<button type="button" id="confirm-split-btn" ' +
@@ -195,6 +194,8 @@ export function setup() {
           )
         })
         .join('')
+      const quantity = listEl.querySelector('#split-new-qty')
+      if (quantity) quantity.value = splitQtyInputVal
 
       // Bind row expand
       listEl.querySelectorAll('[data-expand-id]').forEach((btn) => {
@@ -214,7 +215,7 @@ export function setup() {
           const refocused = document.getElementById('split-new-qty')
           if (refocused) {
             refocused.focus()
-            refocused.setSelectionRange(refocused.value.length, refocused.value.length)
+
           }
         })
       }
