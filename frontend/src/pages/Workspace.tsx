@@ -1,3 +1,4 @@
+import { SecurityPanel } from './SecurityPanel'
 import { registrationLabel, visibleOrganizations, type Org } from '../hooks/organizations'
 import { ReviewEstimate } from './auth/Approval'
 import { localize } from '../display'
@@ -320,6 +321,7 @@ export default function Workspace({ user }: { user: User }) {
           </span>
         </Link>
         <QueueStatus owner={user.id} />
+        <SecurityPanel signedOut={() => exit.mutate()} />
         <button className="gw-signout" aria-label={localize("Sign out")} disabled={exit.isPending} onClick={() => exit.mutate()}>
           <LogOut size={17} /><span>{label('Sign out')}</span>
         </button>

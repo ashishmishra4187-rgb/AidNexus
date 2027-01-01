@@ -25,6 +25,10 @@ import org.springframework.http.HttpStatus;
 @RequestMapping("/api")
 @Transactional
 public class IdentityService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private in.aidnexus.config.AdminFactor factor;
+    @org.springframework.beans.factory.annotation.Autowired
+    private in.aidnexus.config.LoginHistory history;
     private final AuditLog audit;
     private final IdentityRepository accounts;
     private final BCryptPasswordEncoder passwords;
@@ -122,10 +126,17 @@ public class IdentityService {
     }
 
     @PostMapping("/auth/login")
-    public Map<String,String> login(@Valid @RequestBody Credentials input) {
+    public Map<String,String> login(@Valid @RequestBody Credentials input, jakarta.servlet.http.HttpServletRequest request) {
         var rows = accounts.byEmail(input.email());
         if (rows.isEmpty() || !passwords.matches(input.password(), (String)rows.getFirst().get("password_hash")))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        if ("ADMIN".equals(rows.getFirst().get("user_role")) && factor.required()) {
+            UUID id = (UUID) rows.getFirst().get("id");
+            var next = factor.check(id, request);
+            if (next != null) return next;
+            sessions.revoke(id);
+        }
+        history.record((UUID)rows.getFirst().get("id"));
         return sessions.issue(rows.getFirst());
     }
 
@@ -159,6 +170,12 @@ public class IdentityService {
         sessions.changePassword(input.token(),passwords.encode(input.password()));
     }
 
+    @GetMapping("/auth/history")
+    public List<Long> history() { return history.list(actor.id()); }
+
+    @PostMapping("/auth/logout-all")
+    public void revokeAll() { sessions.revoke(actor.id()); }
+
     @GetMapping("/me")
     public Map<String,Object> me() { return accounts.profile(actor.id()); }
 
@@ -188,5 +205,3 @@ public class IdentityService {
         audit.record(id,"ROLE_"+role);
     }
 }
-
-

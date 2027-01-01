@@ -1,3 +1,4 @@
+import { withAdminFactor } from './adminFactor'
 import { localize } from '../display'
 import axios from 'axios'
 import { QueryClient } from '@tanstack/react-query'
@@ -106,9 +107,10 @@ export async function signIn(email: string, password: string) {
   clearSession()
   const current = generation
   const normalized = email.trim().toLowerCase()
-  const response = await auth.post<Tokens>('/auth/login', { email:normalized, password }, { timeout: 180000 })
+  const result = await withAdminFactor<Tokens>(headers =>
+    auth.post('/auth/login', { email:normalized, password }, { headers, timeout: 180000 }))
   if (current !== generation) throw new Error('Sign-in interrupted.')
-  tokens = response.data
+  tokens = result
   try {
     const { data } = await api.get<Profile>('/me')
     if (current !== generation || data.email.trim().toLowerCase() !== normalized || !Object.hasOwn(homes, data.user_role))
