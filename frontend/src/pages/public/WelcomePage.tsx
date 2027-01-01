@@ -67,8 +67,7 @@ function Impact({ hi }: { hi: boolean }) {
     return () => window.clearInterval(timer)
   }, [live])
   const counts = live ?? demoImpact[frame]
-  const source = !live ? (hi ? 'डेमो डेटा' : 'Demo data')
-    : isError ? (hi ? 'पिछला अपडेट' : 'Last known') : (hi ? 'लाइव' : 'Live')
+  const source = isError ? (hi ? 'पिछला अपडेट' : 'Last known') : (hi ? 'लाइव' : 'Live')
   const total = counts.confirmed + counts.open + counts.closed
   const confirmed = 100 * counts.confirmed / (total || 1)
   const open = 100 * counts.open / (total || 1)
@@ -81,7 +80,7 @@ function Impact({ hi }: { hi: boolean }) {
     <section className="impact" aria-labelledby="impact-title">
       <div className="impact-heading">
         <strong id="impact-title">{hi ? 'राहत कार्य का प्रभाव' : 'Relief impact'}</strong>
-        <small style={{ color: 'var(--teal)', background: '#d7eee8', borderRadius: 20, padding: '4px 12px', fontSize: 13, fontWeight: 600 }}>{source}</small>
+        {live && <small style={{ color: 'var(--teal)', background: '#d7eee8', borderRadius: 20, padding: '4px 12px', fontSize: 13, fontWeight: 600 }}>{source}</small>}
       </div>
       <figure className="supply-chart">
         <figcaption>{hi ? 'अनुरोध की स्थिति' : 'Request status'}</figcaption>
