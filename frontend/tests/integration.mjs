@@ -233,7 +233,11 @@ try {
         secondary.add(href)
       await checkLayout(path)
     }
-    if (role === 'provider') secondary.add('/receive-stock')
+    // These provider links depend on asynchronously loaded stock and delivery data.
+    if (role === 'provider') {
+      secondary.add('/receive-stock')
+      secondary.add('/outgoing-deliveries')
+    }
     for (const path of secondary) {
       if (routes.has(path)) continue
       await p.goto(origin + path, {waitUntil:'domcontentloaded'})
